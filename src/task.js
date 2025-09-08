@@ -1,8 +1,10 @@
+import {format} from 'date-fns';
+
 export default class Task{
     constructor(title, description=null, dueDate, priority, completed){
         this.title = title;
         this.description = description;
-        this.dueDate = dueDate;
+        this.dueDate = format(dueDate, 'MM/dd/yyyy');
         this.priority = priority;
         this.completed = completed;
     }
@@ -10,6 +12,11 @@ export default class Task{
     getTitle(){
         return this.title;
     }
+
+    getDescription(){
+        return this.description;
+    }
+
 
     getDueDate(){
         return this.dueDate;

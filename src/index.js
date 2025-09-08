@@ -2,17 +2,53 @@ import "./styles.css";
 import Project from "./project";
 import Task from "./task";
 
-const projects = [];
+let projects = [];
 
+function saveProjects(){
+    localStorage.setItem("projects", JSON.stringify(projects));
+}
 
-const project = new Project("Default");
-projects.push(project);
+function loadProjects(){
+    const storedProjects = JSON.parse(localStorage.getItem("projects"));
+    if (!storedProjects) return loadDummyProjects();
 
-let currentProject = project;
+    return storedProjects.map(data => {
+        const project = new Project(data.title);
+        data.tasks.forEach(task => {
+            project.addTask(new Task(
+                task.title,
+                task.description,
+                task.dueDate,
+                task.priority,
+                task.completed
+            ));
+        });
+        return project;
+    });
+}
 
-project.addTask(new Task("Get milk", "Need ASAP", "3/9/25", "High", false));
-project.addTask(new Task("Get more milk", "Need ASAP", "3/9/25", "Medium", false));
-project.addTask(new Task("Get some more milk", "Need ASAP", "3/9/25", "Low", false));
+function loadDummyProjects(){
+    let projects = [];
+    let project = new Project("Errands");
+    projects.push(project);
+
+    project.addTask(new Task("Get prescription from pharmacy", "Need ASAP!", "09/08/45", "High", false));
+    project.addTask(new Task("Get milk", "Need ASAP", "09/08/45", "High", false));
+    project.addTask(new Task("Get more milk", "Need ASAP", "09/10/45", "Medium", false));
+    project.addTask(new Task("Get some more milk", "Need ASAP", "09/08/45", "Low", false));
+
+    project = new Project("Study");
+    projects.push(project);
+
+    project.addTask(new Task("Study for computer science exam", "Think of your goals!", "09/31/25", "High", false));
+    return projects;
+}
+
+loadProjects().forEach(project => {
+    projects.push(project);
+})
+
+let currentProject = projects[0];
 
 function setProject(){
     const projectList = document.querySelector("#projects-container");
@@ -21,7 +57,6 @@ function setProject(){
         if(e.target.matches(".project")){
             const clickedTitle = e.target.textContent;
             currentProject = projects.find(p => p.getTitle() === clickedTitle);
-            console.log(currentProject);
             refreshProjects();
             refreshTasks();
         }
@@ -31,37 +66,64 @@ function setProject(){
 function renderTasks(){
     const tasksList = document.querySelector("#tasks-container");
     
-    currentProject.getTasks().forEach(task => {
-        const li = document.createElement("li");
-        li.classList.add("task");
-        li.textContent = task.getTitle();
+    currentProject.getTasks().forEach((task, index) => {
+        const taskDiv = document.createElement("div");
+        taskDiv.classList.add("task");
+        taskDiv.id = index;
+
+        const taskTitle = document.createElement("p");
+        taskTitle.textContent = task.getTitle();
+        taskDiv.appendChild(taskTitle);
+
         if(task.getPriority() === "High"){
-            li.style.borderLeft="4px solid red";
+            taskDiv.style.borderLeft="4px solid red";
         }
         else if(task.getPriority() === "Medium"){
-            li.style.borderLeft="4px solid orange";
+            taskDiv.style.borderLeft="4px solid orange";
         }
         else if(task.getPriority() === "Low"){
-            li.style.borderLeft="4px solid green";
+            taskDiv.style.borderLeft="4px solid green";
         }
-        tasksList.appendChild(li);
+        tasksList.appendChild(taskDiv);
 
-        const div = document.createElement("div");
-        div.classList.add("task-icons");
+        const taskLowerDiv = document.createElement("div");
+        taskLowerDiv.classList.add("task-lower");
+        const taskDescription = document.createElement("p");
+        taskDescription.textContent = `${task.getDescription()}`;
+        const taskDueDate = document.createElement("p");
+        taskDueDate.textContent = `Due: ${task.getDueDate()}`;
+        taskLowerDiv.appendChild(taskDescription);
+        taskLowerDiv.appendChild(taskDueDate);
+        taskDiv.appendChild(taskLowerDiv);
+
+        if(task.getCompleted() === true){ 
+            taskTitle.style.textDecoration = "line-through"; 
+            taskDescription.style.textDecoration = "line-through";
+            taskDueDate.style.textDecoration = "line-through";
+        }
+
+        const taskIconsDiv = document.createElement("div");
+        taskIconsDiv.classList.add("task-icons");
         const edit = document.createElement("p");
         const trash = document.createElement("p");
-        edit.textContent = "🖋️";
-        trash.textContent = "🗑️";
-        div.appendChild(edit);
-        div.appendChild(trash);
-        li.appendChild(div);
-    });
 
-    tasksList.addEventListener("click", (e) => {
-        if(e.target.matches(".task")){
-            console.log("clicked!");
-        }
+        //edit.textContent = "🖋️";
+        trash.textContent = "🗑️";
+        taskIconsDiv.appendChild(edit);
+        taskIconsDiv.appendChild(trash);
+        taskDiv.appendChild(taskIconsDiv);
+
+        trash.addEventListener("click", () => {
+            currentProject.removeTask(index);
+            refreshTasks();
+        });
+
+        taskTitle.addEventListener("click", () => {
+            currentProject.toggleTaskCompletion(index);
+            refreshTasks();
+        })
     });
+    saveProjects();
 }
 
 function refreshTasks(){
@@ -82,10 +144,14 @@ function renderProjects(){
     const projectList = document.querySelector("#projects-container");
 
     projects.forEach(project => {
-        const li = document.createElement("li");
-        li.classList.add("project");
-        li.textContent = project.getTitle();
-        projectList.appendChild(li);
+        const p = document.createElement("p");
+        p.classList.add("project");
+        p.textContent = project.getTitle();
+        projectList.appendChild(p);
+
+        if(project === currentProject){
+            p.style.fontWeight = 600;
+        }
     });
 }
 
@@ -135,6 +201,11 @@ submitNewProjectButton.addEventListener("click", (event) => {
 
     if(document.querySelector("#new-project-form").checkValidity()){
         const title = document.querySelector("#project-title").value;
+
+        if(title === currentProject.getTitle()){
+            alert("Sorry, you cannot create two projects with the same name.");
+            return;
+        }
 
         projects.push(new Project(title));
         document.querySelector("#new-project-form").style.display="none";

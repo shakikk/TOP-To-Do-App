@@ -8,12 +8,14 @@
 <body>
     <div id="content">
         <div id="header">
-            <h1>ToDo</h1>
+            <h1>ToDo.</h1>
         </div>
         <div id="projects-container">
             <div>
-                <h3>Projects</h3>
-                <button id="new-project-button"> New Project </button>
+                <div id="projects-container-top">
+                    <h3>Projects</h3>
+                    <button id="new-project-button" class="add-button"> + </button>
+                </div>
                 <form id="new-project-form">
                     <div>
                         <label for="project-title"> Project title: </label>
@@ -25,8 +27,10 @@
         </div>
         <div id="tasks-container">
             <div>
-                <h3>Tasks</h3>
-                <button id="new-task-button"> New Task </button>
+                <div id="tasks-container-top">
+                    <h3>Tasks</h3>
+                    <button id="new-task-button" class="add-button"> + </button>
+                </div>
                 <form id="new-task-form">
                     <div class="new-task-form-top">
                         <label for="task-title"> Task title: </label>
@@ -47,9 +51,9 @@
                         <div>
                             <label for="task-priority"> Priority: </label>
                             <select name="task-priority" id="task-priority" required>
-                                <option value="low"> Low </option>
-                                <option value="medium"> Medium </option>
-                                <option value="high"> High </option>
+                                <option value="Low"> Low </option>
+                                <option value="Medium"> Medium </option>
+                                <option value="High"> High </option>
                             </select>
                         </div>
 

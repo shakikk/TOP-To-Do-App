@@ -11,12 +11,17 @@ export default class project{
     getTasks(){
         return this.tasks;
     }
-    
+
     addTask(task){
         this.tasks.push(task);
     }
 
-    removeTask(task){
+    removeTask(index){
+        let task = this.tasks[index];
         this.tasks = this.tasks.filter(t => t !== task);
+    }
+
+    toggleTaskCompletion(index){
+        this.tasks[index].toggleCompleted();
     }
 }
